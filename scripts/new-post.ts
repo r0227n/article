@@ -59,7 +59,7 @@ async function generatePlaceholderThumbnail(params: {
     <rect x="104" y="218" width="44" height="3" fill="#9A6B32"/>
     <text x="104" y="198" fill="#9A6B32" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="2.5">${escapeXml(eyebrow)}</text>
     <text x="104" y="315" fill="#1E1D1B" font-family="Georgia, 'Noto Serif JP', serif" font-size="44" font-weight="700">${escapeXml(displayTitle)}</text>
-    <text x="104" y="575" fill="#78746E" font-family="Courier, monospace" font-size="16" letter-spacing="1">KAZUYA BLOG — r0227n.github.io/article</text>
+    <text x="104" y="575" fill="#78746E" font-family="Courier, monospace" font-size="16" letter-spacing="1">OTAKU BLOG — r0227n.github.io/article</text>
   </svg>`;
 
   await sharp(Buffer.from(svg)).jpeg({ quality: 90 }).toFile(params.outputPath);
