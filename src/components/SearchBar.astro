@@ -1,0 +1,38 @@
+---
+---
+
+<div class="mb-4">
+  <div class="relative">
+    <svg
+      class="w-4 h-4 text-stone absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"
+      ></path>
+    </svg>
+    <input
+      id="searchInput"
+      type="text"
+      autocomplete="off"
+      placeholder="Search articles, tags, or keywords..."
+      aria-label="記事を検索"
+      class="w-full bg-white border border-sand rounded-lg pl-11 pr-10 py-2.5 text-sm text-ink placeholder-stone focus:outline-none focus:border-ink/40 transition"
+    />
+    <button
+      id="clearSearchBtn"
+      type="button"
+      class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone hover:text-ink px-1.5 py-0.5 cursor-pointer"
+      title="クリア"
+      aria-label="検索条件をクリア"
+    >
+      ✕
+    </button>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+---
+import { buildXShareUrl, toAbsoluteUrl } from '../utils/url';
+
+interface Props {
+  title: string;
+  slug: string;
+  tags?: string[];
+  variant?: 'featured' | 'list' | 'detail';
+}
+
+const { title, slug, tags = [], variant = 'featured' } = Astro.props;
+
+const articleAbsoluteUrl = toAbsoluteUrl(`/posts/${slug}/`, Astro.site);
+const intentUrl = buildXShareUrl({
+  title,
+  url: articleAbsoluteUrl,
+  tags,
+});
+---
+
+{variant === 'detail' && (
+  <a
+    href={intentUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="relative z-10 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-sand hover:border-ink rounded-md text-sm font-medium text-ink transition"
+  >
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+    <span>Share on X</span>
+  </a>
+)}
+
+{variant === 'featured' && (
+  <a
+    href={intentUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="relative z-10 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-sand hover:border-ink rounded text-xs font-medium text-ink transition"
+  >
+    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+    <span>Share on X</span>
+  </a>
+)}
+
+{variant === 'list' && (
+  <a
+    href={intentUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    title="Xに投稿する"
+    class="relative z-10 text-xs text-stone hover:text-ink inline-flex items-center gap-1 px-2 py-0.5 rounded border border-transparent hover:border-sand hover:bg-white transition"
+  >
+    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+    <span>Share</span>
+  </a>
+)}

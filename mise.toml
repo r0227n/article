@@ -1,0 +1,52 @@
+[tools]
+bun = "1.4.5"
+lefthook = "2.3.3"
+
+[tasks."post:new"]
+alias = "new"
+description = "新しいブログ記事（Markdown + 16:9サムネイル）を作成する"
+raw = true
+usage = '''
+arg "[slug]" help="記事のスラッグ (例: my-new-post)"
+flag "-t --title <title>" help="記事タイトル"
+flag "--tags <tags>" help="カンマ区切りのタグ (例: Tech,Astro)"
+flag "-s --summary <summary>" help="一覧・OGP用の概要文"
+flag "-d --date <date>" help="公開日 (YYYY-MM-DD)"
+flag "--thumbnail <path>" help="元画像のパス (1200x675 16:9 JPEGへ自動変換)"
+flag "--publish" help="下書きではなく公開状態 (draft: false) で作成"
+flag "--featured" help="トップの FEATURED 枠に設定"
+'''
+run = "bun scripts/new-post.ts"
+
+[tasks.dev]
+description = "ローカル開発サーバーを起動する"
+raw = true
+run = "bun run dev"
+
+[tasks.build]
+description = "スキーマ検証と本番ビルドを実行する"
+run = "bun run build"
+
+[tasks.fmt]
+description = "oxfmt で Markdown・コードを一括フォーマットする"
+run = "bun run fmt"
+
+[tasks."fmt:check"]
+description = "oxfmt でフォーマット差分がないか検査する"
+run = "bun run fmt:check"
+
+[tasks.lint]
+description = "oxlint・markdownlint・astro check を警告失敗モードで実行する"
+run = "bun run lint"
+
+[tasks.ci]
+description = "フォーマット検査・Lint（警告失敗）・Actionsロック検証・本番ビルドを一括実行する"
+run = "bun run fmt:check && bun run lint && gh actions-lock --verify-local --fail-on-warning && bunx --bun astro build"
+
+[tasks."actions:lock"]
+description = "GitHub Actions の依存ロックファイル (.github/workflows/actions.lock) を更新する"
+run = "gh actions-lock --no-interactive"
+
+[tasks."hooks:install"]
+description = "lefthook の Git フックをインストールする"
+run = "lefthook install"

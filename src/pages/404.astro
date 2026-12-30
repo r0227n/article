@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout title="404 Not Found" description="お探しのページは見つかりませんでした。">
+  <div class="py-20 text-center max-w-md mx-auto">
+    <p class="text-xs font-bold tracking-widest uppercase text-amber-accent mb-3">404 NOT FOUND</p>
+    <h1 class="font-serif text-2xl sm:text-3xl font-bold text-ink mb-4">
+      お探しの記事が見つかりませんでした
+    </h1>
+    <p class="text-sm text-stone leading-relaxed mb-8">
+      URLが変更されたか、削除された可能性があります。トップページから記事を検索・一覧表示できます。
+    </p>
+    <a
+      href={withBase('/')}
+      class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-sand hover:border-ink rounded-md text-sm font-medium text-ink transition"
+    >
+      <span>←</span>
+      <span>記事一覧に戻る</span>
+    </a>
+  </div>
+</BaseLayout>

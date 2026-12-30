@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagList from '../../components/TagList.astro';
+import PostListItem from '../../components/PostListItem.astro';
+import { extractAllTags, getPublishedPosts, type PostEntry } from '../../utils/posts';
+import { withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const allTags = extractAllTags(posts);
+
+  return allTags.map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      allTags,
+      posts: posts.filter((p) => p.data.tags.includes(tag)),
+    },
+  }));
+}
+
+interface Props {
+  tag: string;
+  allTags: string[];
+  posts: PostEntry[];
+}
+
+const { tag, allTags, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`#${tag} の記事一覧`}
+  description={`#${tag} タグが付いた記事の一覧（${posts.length}件）`}
+>
+  <TagList tags={allTags} activeTag={tag} mode="links" />
+
+  <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center gap-3">
+      <h1 class="text-xs font-bold tracking-widest uppercase text-ink">TAG: #{tag}</h1>
+      <a href={withBase('/')} class="text-xs text-amber-accent hover:underline">
+        フィルタを解除
+      </a>
+    </div>
+    <span class="text-xs text-stone">({posts.length} articles)</span>
+  </div>
+
+  <div class="border-t border-sand">
+    {posts.map((post) => (
+      <PostListItem post={post} />
+    ))}
+  </div>
+</BaseLayout>

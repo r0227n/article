@@ -1,0 +1,66 @@
+name: Quality CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify workflow dependency lockfile
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh extension install github/gh-actions-lock
+          gh actions-lock --verify --fail-on-warning --no-interactive
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: '1.4.5'
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Auto-format with oxfmt and commit changes
+        if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          bun run fmt
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "style: auto-format with oxfmt"
+            git push
+          fi
+
+      - name: Check formatting (fork PRs)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: bun run fmt:check
+
+      - name: Lint code with oxlint (warnings fail)
+        run: bunx oxlint --deny-warnings --report-unused-disable-directives-severity=error --format=github
+
+      - name: Lint Markdown files (warnings fail)
+        run: bun run lint:md
+
+      - name: Check Astro types & frontmatter schema (warnings fail)
+        run: bun run check
+
+      - name: Verify production build
+        run: bunx --bun astro build

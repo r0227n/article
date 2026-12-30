@@ -1,0 +1,40 @@
+---
+import { withBase } from '../utils/url';
+
+interface Props {
+  tags: string[];
+  activeTag?: string;
+  mode?: 'interactive' | 'links';
+}
+
+const { tags, activeTag, mode = 'interactive' } = Astro.props;
+---
+
+<div id="topTagBar" class="flex flex-wrap items-center gap-2 mb-9">
+  {tags.map((tag) => {
+    const isSelected = activeTag === tag;
+    const pillClass = isSelected
+      ? 'bg-ink text-paper border-ink font-medium'
+      : 'bg-white text-ink/80 border-sand hover:border-ink/50';
+
+    if (mode === 'links') {
+      const href = isSelected ? withBase('/') : withBase(`/tags/${encodeURIComponent(tag)}/`);
+      return (
+        <a href={href} class={`px-3 py-1 rounded-full text-xs border transition ${pillClass}`}>
+          #{tag}
+        </a>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        data-tag-pill={tag}
+        aria-pressed={isSelected ? 'true' : 'false'}
+        class={`px-3 py-1 rounded-full text-xs border transition cursor-pointer ${pillClass}`}
+      >
+        #{tag}
+      </button>
+    );
+  })}
+</div>

@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import ShareXButton from './ShareXButton.astro';
+import { estimateReadTime, formatDate, getPostSlug, type PostEntry } from '../utils/posts';
+import { withBase } from '../utils/url';
+
+interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const slug = getPostSlug(post);
+const postUrl = withBase(`/posts/${slug}/`);
+const formattedDate = formatDate(post.data.date);
+const isoDate = post.data.date.toISOString().slice(0, 10);
+const readTime = estimateReadTime(post.body);
+---
+
+<section id="featuredSection" class="mb-12 pb-12 border-b border-sand">
+  <article class="relative grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center group">
+    <div class="md:col-span-6 aspect-video w-full overflow-hidden rounded-lg border border-sand bg-sand/30">
+      <Image
+        src={post.data.thumbnail}
+        alt={post.data.title}
+        width={960}
+        height={540}
+        format="webp"
+        class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500"
+      />
+    </div>
+
+    <div class="md:col-span-6 flex flex-col justify-between">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-xs mb-2.5">
+          <span class="font-bold tracking-wider text-amber-accent uppercase">FEATURED</span>
+          {post.data.draft && (
+            <span class="px-1.5 py-0.5 rounded bg-amber-accent/15 text-amber-accent font-medium">
+              DRAFT
+            </span>
+          )}
+          <span class="text-stone">•</span>
+          <time datetime={isoDate} class="text-stone">
+            {formattedDate}
+          </time>
+          <span class="text-stone">•</span>
+          <span class="text-stone">{post.data.tags.map((t) => `#${t}`).join(' ')}</span>
+        </div>
+
+        <h2 class="font-serif text-xl sm:text-2xl font-bold leading-snug text-ink group-hover:text-amber-accent transition mb-3">
+          <a href={postUrl} class="after:absolute after:inset-0 focus:outline-none">
+            {post.data.title}
+          </a>
+        </h2>
+
+        <p class="text-sm text-stone leading-relaxed line-clamp-3 mb-5">{post.data.summary}</p>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <span class="text-xs text-stone">{readTime}</span>
+        <ShareXButton
+          title={post.data.title}
+          slug={slug}
+          tags={post.data.tags}
+          variant="featured"
+        />
+      </div>
+    </div>
+  </article>
+</section>

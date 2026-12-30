@@ -1,0 +1,35 @@
+{
+  "name": "article",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bunx --bun astro dev",
+    "build": "bun run check && bunx --bun astro build",
+    "preview": "bunx --bun astro preview",
+    "check": "bunx --bun astro check --minimumFailingSeverity warning",
+    "fmt": "bunx oxfmt --write .",
+    "fmt:check": "bunx oxfmt --check .",
+    "lint:code": "bunx oxlint --deny-warnings --report-unused-disable-directives-severity=error",
+    "lint:md": "bunx --bun markdownlint-cli2 \"**/*.md\"",
+    "lint": "bun run lint:code && bun run lint:md && bun run check",
+    "post:new": "bun scripts/new-post.ts",
+    "prepare": "if [ -z \"$CI\" ] && command -v lefthook >/dev/null 2>&1; then lefthook install; fi"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "markdownlint-cli2": "^0.25.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "typescript": "^6.0.3"
+  }
+}

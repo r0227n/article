@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import ShareXButton from './ShareXButton.astro';
+import { estimateReadTime, formatDate, getPostSlug, type PostEntry } from '../utils/posts';
+import { withBase } from '../utils/url';
+
+interface Props {
+  post: PostEntry;
+  isFeaturedSlot?: boolean;
+}
+
+const { post, isFeaturedSlot = false } = Astro.props;
+const slug = getPostSlug(post);
+const postUrl = withBase(`/posts/${slug}/`);
+const formattedDate = formatDate(post.data.date);
+const isoDate = post.data.date.toISOString().slice(0, 10);
+const readTime = estimateReadTime(post.body);
+---
+
+<article
+  data-post-card
+  data-slug={slug}
+  data-featured={isFeaturedSlot ? 'true' : 'false'}
+  data-tags={JSON.stringify(post.data.tags)}
+  data-title={post.data.title}
+  data-summary={post.data.summary}
+  hidden={isFeaturedSlot ? true : undefined}
+  class:list={[
+    'relative py-6 border-b border-sand flex flex-col sm:flex-row gap-4 sm:gap-6 items-start sm:items-center group',
+    { hidden: isFeaturedSlot },
+  ]}
+>
+  <div class="w-full sm:w-48 shrink-0 aspect-video overflow-hidden rounded-md border border-sand bg-sand/30">
+    <Image
+      src={post.data.thumbnail}
+      alt={post.data.title}
+      width={480}
+      height={270}
+      format="webp"
+      class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
+    />
+  </div>
+
+  <div class="flex-1 min-w-0 w-full">
+    <div class="flex flex-wrap items-center gap-2 text-xs text-stone mb-1.5">
+      <time datetime={isoDate}>{formattedDate}</time>
+      {post.data.draft && (
+        <span class="px-1.5 py-0.5 rounded bg-amber-accent/15 text-amber-accent font-medium">
+          DRAFT
+        </span>
+      )}
+      <span>•</span>
+      <div class="flex flex-wrap gap-1.5">
+        {post.data.tags.map((t) => (
+          <span class="text-stone">#{t}</span>
+        ))}
+      </div>
+    </div>
+
+    <h3 class="font-serif text-lg font-bold text-ink group-hover:text-amber-accent transition leading-snug mb-1.5">
+      <a href={postUrl} class="after:absolute after:inset-0 focus:outline-none">
+        {post.data.title}
+      </a>
+    </h3>
+
+    <p class="text-xs sm:text-sm text-stone line-clamp-2 leading-relaxed mb-2">
+      {post.data.summary}
+    </p>
+
+    <div class="flex items-center justify-between">
+      <span class="text-xs text-stone">
+        {formattedDate} • {readTime}
+      </span>
+      <ShareXButton title={post.data.title} slug={slug} tags={post.data.tags} variant="list" />
+    </div>
+  </div>
+</article>

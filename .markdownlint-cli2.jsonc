@@ -1,0 +1,16 @@
+{
+  "config": {
+    "default": true,
+    // 日本語の長文やURLで80文字制限に引っかからないようにする
+    "MD013": false,
+    // 異なる親セクション配下での同名小見出しを許可する
+    "MD024": {
+      "siblings_only": true,
+    },
+    // 記事内でのインラインHTML使用を許可する
+    "MD033": false,
+    // 記事ページの h1 は Frontmatter の title から描画されるため本文は ## から開始する
+    "MD041": false,
+  },
+  "ignores": ["node_modules/**", "dist/**", ".astro/**"],
+}

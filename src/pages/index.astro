@@ -1,0 +1,288 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchBar from '../components/SearchBar.astro';
+import TagList from '../components/TagList.astro';
+import FeaturedPost from '../components/FeaturedPost.astro';
+import PostListItem from '../components/PostListItem.astro';
+import { extractAllTags, getPublishedPosts } from '../utils/posts';
+import { withBase } from '../utils/url';
+
+const posts = await getPublishedPosts();
+const allTags = extractAllTags(posts);
+const featuredPost = posts.find((p) => p.data.featured) ?? posts[0];
+const searchIndexUrl = withBase('/search.json');
+---
+
+<BaseLayout>
+  <div id="blogListRoot" data-search-url={searchIndexUrl} data-total-count={posts.length}>
+    <!-- 検索バー -->
+    <SearchBar />
+
+    <!-- タグフィルターピル -->
+    <TagList tags={allTags} mode="interactive" />
+
+    <!-- Featured Article セクション (検索・タグ未選択時のみ表示) -->
+    {featuredPost && <FeaturedPost post={featuredPost} />}
+
+    <!-- All Articles ヘッダー -->
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <h2 id="listHeading" class="text-xs font-bold tracking-widest uppercase text-ink">
+          ALL ARTICLES
+        </h2>
+        <button
+          id="resetFilterBadge"
+          type="button"
+          class="hidden text-xs text-amber-accent hover:underline cursor-pointer"
+        >
+          フィルタを解除
+        </button>
+      </div>
+      <span id="articleCount" class="text-xs text-stone">
+        ({posts.length} articles)
+      </span>
+    </div>
+
+    <!-- 記事リスト -->
+    <div id="articlesList" class="border-t border-sand">
+      {posts.map((post) => (
+        <PostListItem post={post} isFeaturedSlot={featuredPost?.id === post.id} />
+      ))}
+    </div>
+
+    <!-- 該当記事なし表示 -->
+    <div id="emptyState" hidden class="hidden py-14 text-center border-b border-sand">
+      <p class="text-sm text-stone mb-3">条件に一致する記事が見つかりませんでした。</p>
+      <button
+        id="emptyResetBtn"
+        type="button"
+        class="text-xs px-4 py-2 bg-white border border-sand rounded hover:border-ink transition cursor-pointer"
+      >
+        すべての記事を表示
+      </button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  interface SearchRecord {
+    slug: string;
+    title: string;
+    summary: string;
+    tags: string[];
+    body: string;
+  }
+
+  const root = document.getElementById('blogListRoot');
+  if (root) {
+    const searchUrl = root.dataset.searchUrl || '/search.json';
+    const totalCount = Number(root.dataset.totalCount || '0');
+
+    const searchInput = document.getElementById('searchInput') as HTMLInputElement | null;
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const resetFilterBadge = document.getElementById('resetFilterBadge');
+    const emptyResetBtn = document.getElementById('emptyResetBtn');
+    const featuredSection = document.getElementById('featuredSection');
+    const listHeading = document.getElementById('listHeading');
+    const articleCount = document.getElementById('articleCount');
+    const emptyState = document.getElementById('emptyState');
+
+    const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-pill]'));
+    const knownTags = new Set(tagButtons.map((b) => b.dataset.tagPill || ''));
+    const postCards = Array.from(document.querySelectorAll<HTMLElement>('[data-post-card]'));
+
+    let activeTag: string | null = null;
+    let searchQuery = '';
+    const fullTextMap = new Map<string, string>();
+    let indexLoaded = false;
+    let indexLoadingPromise: Promise<void> | null = null;
+
+    // 初期状態としてカード属性からメタデータインデックスを構築（0ms即時検索用）
+    for (const card of postCards) {
+      const slug = card.dataset.slug || '';
+      const title = card.dataset.title || '';
+      const summary = card.dataset.summary || '';
+      const tags: string[] = JSON.parse(card.dataset.tags || '[]');
+      fullTextMap.set(slug, [title, summary, tags.join(' ')].join(' ').toLowerCase());
+    }
+
+    // 本文全文を含む search.json を非同期ロード
+    function ensureSearchIndex(): Promise<void> {
+      if (indexLoaded) return Promise.resolve();
+      if (indexLoadingPromise) return indexLoadingPromise;
+
+      indexLoadingPromise = (async () => {
+        try {
+          const res = await fetch(searchUrl);
+          const records: SearchRecord[] = res.ok ? ((await res.json()) as SearchRecord[]) : [];
+          for (const rec of records) {
+            const combined = [rec.title, rec.summary, rec.tags.join(' '), rec.body]
+              .join(' ')
+              .toLowerCase();
+            fullTextMap.set(rec.slug, combined);
+          }
+          indexLoaded = true;
+          if (searchQuery.trim()) {
+            applyFilters(false);
+          }
+        } catch {
+          // オフライン等で取得失敗してもカードメタデータ検索で動作継続
+        }
+      })();
+
+      return indexLoadingPromise;
+    }
+
+    function syncUrlParams() {
+      const url = new URL(window.location.href);
+      if (activeTag) {
+        url.searchParams.set('tag', activeTag);
+      } else {
+        url.searchParams.delete('tag');
+      }
+
+      const trimmed = searchQuery.trim();
+      if (trimmed) {
+        url.searchParams.set('q', trimmed);
+      } else {
+        url.searchParams.delete('q');
+      }
+      url.searchParams.delete('focus');
+
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    }
+
+    function updateTagPillStyles() {
+      for (const btn of tagButtons) {
+        const tag = btn.dataset.tagPill || '';
+        const isSelected = activeTag === tag;
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        btn.classList.toggle('bg-ink', isSelected);
+        btn.classList.toggle('text-paper', isSelected);
+        btn.classList.toggle('border-ink', isSelected);
+        btn.classList.toggle('font-medium', isSelected);
+
+        btn.classList.toggle('bg-white', !isSelected);
+        btn.classList.toggle('text-ink/80', !isSelected);
+        btn.classList.toggle('border-sand', !isSelected);
+        btn.classList.toggle('hover:border-ink/50', !isSelected);
+      }
+    }
+
+    function applyFilters(updateUrl = true) {
+      const q = searchQuery.trim().toLowerCase();
+      const isFiltering = Boolean(activeTag || q);
+
+      updateTagPillStyles();
+
+      if (featuredSection) {
+        featuredSection.classList.toggle('hidden', isFiltering);
+        featuredSection.hidden = isFiltering;
+      }
+
+      let visibleCount = 0;
+
+      for (const card of postCards) {
+        const slug = card.dataset.slug || '';
+        const isFeaturedSlot = card.dataset.featured === 'true';
+        const tags: string[] = JSON.parse(card.dataset.tags || '[]');
+
+        let shouldShow = true;
+        if (!isFiltering && isFeaturedSlot) {
+          shouldShow = false;
+        } else {
+          const matchTag = !activeTag || tags.includes(activeTag);
+          const searchable = fullTextMap.get(slug) || '';
+          const matchQuery = !q || searchable.includes(q);
+          shouldShow = matchTag && matchQuery;
+        }
+
+        card.classList.toggle('hidden', !shouldShow);
+        card.hidden = !shouldShow;
+        if (shouldShow) visibleCount++;
+      }
+
+      if (listHeading) {
+        if (activeTag && q) {
+          listHeading.textContent = `FILTER: #${activeTag} & "${searchQuery.trim()}"`;
+        } else if (activeTag) {
+          listHeading.textContent = `TAG: #${activeTag}`;
+        } else if (q) {
+          listHeading.textContent = `SEARCH RESULTS: "${searchQuery.trim()}"`;
+        } else {
+          listHeading.textContent = 'ALL ARTICLES';
+        }
+      }
+
+      resetFilterBadge?.classList.toggle('hidden', !isFiltering);
+      clearSearchBtn?.classList.toggle('hidden', !isFiltering);
+
+      if (articleCount) {
+        const displayCount = isFiltering ? visibleCount : totalCount;
+        articleCount.textContent = `(${displayCount} articles)`;
+      }
+
+      const isEmpty = isFiltering && visibleCount === 0;
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', !isEmpty);
+        emptyState.hidden = !isEmpty;
+      }
+
+      if (updateUrl) {
+        syncUrlParams();
+      }
+    }
+
+    function clearFilters() {
+      activeTag = null;
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      applyFilters(true);
+    }
+
+    // イベント登録
+    for (const btn of tagButtons) {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.tagPill || '';
+        activeTag = activeTag === tag ? null : tag;
+        applyFilters(true);
+      });
+    }
+
+    searchInput?.addEventListener('focus', () => {
+      ensureSearchIndex();
+    });
+
+    searchInput?.addEventListener('input', (e) => {
+      searchQuery = (e.target as HTMLInputElement).value;
+      ensureSearchIndex();
+      applyFilters(true);
+    });
+
+    clearSearchBtn?.addEventListener('click', clearFilters);
+    resetFilterBadge?.addEventListener('click', clearFilters);
+    emptyResetBtn?.addEventListener('click', clearFilters);
+
+    // URL クエリ (?tag=..., ?q=..., ?focus=search) の初期反映
+    const params = new URLSearchParams(window.location.search);
+    const initialTag = params.get('tag');
+    const initialQuery = params.get('q');
+    const shouldFocus = params.get('focus') === 'search';
+
+    if (initialTag && knownTags.has(initialTag)) {
+      activeTag = initialTag;
+    }
+    if (initialQuery) {
+      searchQuery = initialQuery;
+      if (searchInput) searchInput.value = initialQuery;
+      ensureSearchIndex();
+    }
+    if (activeTag || searchQuery) {
+      applyFilters(false);
+    }
+    if (shouldFocus && searchInput) {
+      searchInput.focus();
+      syncUrlParams();
+    }
+  }
+</script>

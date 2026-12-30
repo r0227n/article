@@ -1,0 +1,33 @@
+---
+import { SITE } from '../config/site';
+import { withBase } from '../utils/url';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-sand mt-16 py-8">
+  <div class="max-w-[960px] mx-auto px-5 sm:px-8 text-center text-xs text-stone">
+    © {year} {SITE.author}. Built with Markdown &amp; GitHub Pages. Follow on{' '}
+    <a
+      href={SITE.xUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="underline hover:text-ink transition"
+    >
+      X ({SITE.xHandle})
+    </a>{' '}
+    /{' '}
+    <a
+      href={SITE.githubUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="underline hover:text-ink transition"
+    >
+      GitHub
+    </a>{' '}
+    /{' '}
+    <a href={withBase('/rss.xml')} class="underline hover:text-ink transition">
+      RSS
+    </a>
+  </div>
+</footer>

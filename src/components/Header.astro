@@ -1,0 +1,59 @@
+---
+import { SITE } from '../config/site';
+import { withBase } from '../utils/url';
+
+const homeUrl = withBase('/');
+const searchUrl = `${homeUrl}?focus=search`;
+const rssUrl = withBase('/rss.xml');
+---
+
+<header class="border-b border-sand bg-paper/90 backdrop-blur-sm sticky top-0 z-30">
+  <div class="max-w-[960px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+    <a href={homeUrl} class="flex items-baseline gap-2.5 text-left group">
+      <span class="font-sans font-bold tracking-wider text-base sm:text-lg text-ink group-hover:opacity-75 transition">
+        {SITE.title}
+      </span>
+      <span class="text-stone text-xs sm:text-sm hidden sm:inline">/ {SITE.subtitle}</span>
+    </a>
+
+    <nav aria-label="Primary" class="flex items-center gap-5 sm:gap-7 text-sm text-ink">
+      <a href={homeUrl} class="hover:text-amber-accent transition">
+        Articles
+      </a>
+      <a href={searchUrl} data-header-search class="hover:text-amber-accent transition">
+        Search
+      </a>
+      <a href={rssUrl} class="hover:text-amber-accent transition hidden sm:inline">
+        RSS
+      </a>
+      <a
+        href={SITE.xUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-amber-accent transition flex items-center gap-1"
+      >
+        <span>X (Twitter)</span>
+      </a>
+      <a
+        href={SITE.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-amber-accent transition hidden sm:inline"
+      >
+        GitHub
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const searchLink = document.querySelector<HTMLAnchorElement>('[data-header-search]');
+  searchLink?.addEventListener('click', (event) => {
+    const input = document.getElementById('searchInput') as HTMLInputElement | null;
+    if (input) {
+      event.preventDefault();
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      input.focus();
+    }
+  });
+</script>

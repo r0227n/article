@@ -1,0 +1,23 @@
+pre-commit:
+  parallel: true
+  commands:
+    oxfmt:
+      glob: '*.{md,astro,ts,mts,js,mjs,css,json,jsonc,yml,yaml}'
+      exclude: '^(\.github/workflows/actions\.lock|bun\.lock)$'
+      run: bunx oxfmt --check {staged_files}
+
+    oxlint:
+      glob: '*.{astro,ts,mts,js,mjs}'
+      run: bunx oxlint --deny-warnings --report-unused-disable-directives-severity=error {staged_files}
+
+    markdownlint:
+      glob: '*.md'
+      run: bunx --bun markdownlint-cli2 {staged_files}
+
+    astro-check:
+      glob: '*.{md,astro,ts,mts,mjs,json}'
+      run: bun run check
+
+    actions-lock:
+      glob: '.github/workflows/*.{yml,yaml,lock}'
+      run: gh actions-lock --verify-local --fail-on-warning
