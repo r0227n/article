@@ -29,11 +29,13 @@ const {
 const pageTitle = title ? `${title} | ${SITE.title}` : SITE.fullTitle;
 const canonicalUrl = toAbsoluteUrl(Astro.url.pathname, Astro.site);
 
-// X (Twitter) クローラー向けに 1200x675 の JPEG 画像をビルド生成し絶対URL化する
+// X (Twitter) クローラー向けにアスペクト比を維持した JPEG 画像をビルド生成し絶対URL化する
+const targetOgWidth = Math.min(1200, ogImage.width);
+const targetOgHeight = Math.round((targetOgWidth * ogImage.height) / ogImage.width);
 const optimizedOgImage = await getImage({
   src: ogImage,
-  width: 1200,
-  height: 675,
+  width: targetOgWidth,
+  height: targetOgHeight,
   format: 'jpg',
   quality: 88,
 });
@@ -64,8 +66,8 @@ const ogImageUrl = toAbsoluteUrl(optimizedOgImage.src, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="675" />
+    <meta property="og:image:width" content={String(targetOgWidth)} />
+    <meta property="og:image:height" content={String(targetOgHeight)} />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     {tags.map((tag) => (
       <meta property="article:tag" content={tag} />

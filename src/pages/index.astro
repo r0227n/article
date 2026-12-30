@@ -24,43 +24,49 @@ const searchIndexUrl = withBase('/search.json');
     <!-- Featured Article セクション (検索・タグ未選択時のみ表示) -->
     {featuredPost && <FeaturedPost post={featuredPost} />}
 
-    <!-- All Articles ヘッダー -->
-    <div class="flex items-center justify-between mb-4">
-      <div class="flex items-center gap-3">
-        <h2 id="listHeading" class="text-xs font-bold tracking-widest uppercase text-ink">
-          ALL ARTICLES
-        </h2>
+    <!-- All Articles セクション (1記事のみの未フィルタ時は FEATURED と重複するため非表示) -->
+    <section
+      id="allArticlesSection"
+      hidden={posts.length <= 1 ? true : undefined}
+      class:list={[{ hidden: posts.length <= 1 }]}
+    >
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <h2 id="listHeading" class="text-xs font-bold tracking-widest uppercase text-ink">
+            ALL ARTICLES
+          </h2>
+          <button
+            id="resetFilterBadge"
+            type="button"
+            class="hidden text-xs text-amber-accent hover:underline cursor-pointer"
+          >
+            フィルタを解除
+          </button>
+        </div>
+        <span id="articleCount" class="text-xs text-stone">
+          ({posts.length} {posts.length === 1 ? 'article' : 'articles'})
+        </span>
+      </div>
+
+      <!-- 記事リスト -->
+      <div id="articlesList" class="border-t border-sand">
+        {posts.map((post) => (
+          <PostListItem post={post} isFeaturedSlot={featuredPost?.id === post.id} />
+        ))}
+      </div>
+
+      <!-- 該当記事なし表示 -->
+      <div id="emptyState" hidden class="hidden py-14 text-center border-b border-sand">
+        <p class="text-sm text-stone mb-3">条件に一致する記事が見つかりませんでした。</p>
         <button
-          id="resetFilterBadge"
+          id="emptyResetBtn"
           type="button"
-          class="hidden text-xs text-amber-accent hover:underline cursor-pointer"
+          class="text-xs px-4 py-2 bg-white border border-sand rounded hover:border-ink transition cursor-pointer"
         >
-          フィルタを解除
+          すべての記事を表示
         </button>
       </div>
-      <span id="articleCount" class="text-xs text-stone">
-        ({posts.length} articles)
-      </span>
-    </div>
-
-    <!-- 記事リスト -->
-    <div id="articlesList" class="border-t border-sand">
-      {posts.map((post) => (
-        <PostListItem post={post} isFeaturedSlot={featuredPost?.id === post.id} />
-      ))}
-    </div>
-
-    <!-- 該当記事なし表示 -->
-    <div id="emptyState" hidden class="hidden py-14 text-center border-b border-sand">
-      <p class="text-sm text-stone mb-3">条件に一致する記事が見つかりませんでした。</p>
-      <button
-        id="emptyResetBtn"
-        type="button"
-        class="text-xs px-4 py-2 bg-white border border-sand rounded hover:border-ink transition cursor-pointer"
-      >
-        すべての記事を表示
-      </button>
-    </div>
+    </section>
   </div>
 </BaseLayout>
 
@@ -83,6 +89,7 @@ const searchIndexUrl = withBase('/search.json');
     const resetFilterBadge = document.getElementById('resetFilterBadge');
     const emptyResetBtn = document.getElementById('emptyResetBtn');
     const featuredSection = document.getElementById('featuredSection');
+    const allArticlesSection = document.getElementById('allArticlesSection');
     const listHeading = document.getElementById('listHeading');
     const articleCount = document.getElementById('articleCount');
     const emptyState = document.getElementById('emptyState');
@@ -180,6 +187,12 @@ const searchIndexUrl = withBase('/search.json');
         featuredSection.hidden = isFiltering;
       }
 
+      const hideLowerSection = !isFiltering && totalCount <= 1;
+      if (allArticlesSection) {
+        allArticlesSection.classList.toggle('hidden', hideLowerSection);
+        allArticlesSection.hidden = hideLowerSection;
+      }
+
       let visibleCount = 0;
 
       for (const card of postCards) {
@@ -219,7 +232,7 @@ const searchIndexUrl = withBase('/search.json');
 
       if (articleCount) {
         const displayCount = isFiltering ? visibleCount : totalCount;
-        articleCount.textContent = `(${displayCount} articles)`;
+        articleCount.textContent = `(${displayCount} ${displayCount === 1 ? 'article' : 'articles'})`;
       }
 
       const isEmpty = isFiltering && visibleCount === 0;
