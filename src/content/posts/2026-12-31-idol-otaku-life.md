@@ -5,7 +5,7 @@ summary: '2022年のTIF初参戦から始まったアイドルオタク遍歴の
 thumbnail: '../../assets/posts/2026-12-31-idol-otaku-life.jpeg'
 tags: ['idol']
 featured: false
-draft: true
+draft: false
 ---
 
 ## 現場通いの遍歴
